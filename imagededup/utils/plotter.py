@@ -1,9 +1,8 @@
-import matplotlib.gridspec as gridspec
-import matplotlib.pyplot as plt
-from matplotlib import figure
 from pathlib import Path, PurePath
+from textwrap import fill
 from typing import Dict, Union, List
 
+import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image
 
@@ -36,40 +35,33 @@ def _plot_images(
         outfile:  Name of the file to save the plot.
     """
     n_ims = len(image_list)
-    ncols = 4  # fixed for a consistent layout
+    ncols = min(n_ims, 4)
     nrows = int(np.ceil(n_ims / ncols)) + 1
-    fig = figure.Figure(figsize=(10, 14))
-
-    gs = gridspec.GridSpec(nrows=nrows, ncols=ncols)
-    ax = plt.subplot(
-        gs[0, 1:3]
-    )  # Always plot the original image in the middle of top row
+    fig = plt.figure(figsize=(max(6, 3 * ncols), 3 * nrows), constrained_layout=True)
+    gs = fig.add_gridspec(nrows=nrows, ncols=ncols)
+    ax = fig.add_subplot(gs[0, :])
     ax.imshow(Image.open(image_dir / orig))
-    ax.set_title('Original Image: {}'.format(orig))
+    ax.set_title(fill(f'Original Image: {orig}', width=48))
     ax.axis('off')
 
     for i in range(0, n_ims):
         row_num = (i // ncols) + 1
         col_num = i % ncols
 
-        ax = plt.subplot(gs[row_num, col_num])
+        ax = fig.add_subplot(gs[row_num, col_num])
+        name = image_list[i][0] if scores else image_list[i]
+        ax.imshow(Image.open(image_dir / name))
+        title = fill(str(name), width=24)
         if scores:
-            ax.imshow(Image.open(image_dir / image_list[i][0]))
-            val = _formatter(image_list[i][1])
-            title = ' '.join([image_list[i][0], f'({val})'])
-        else:
-            ax.imshow(Image.open(image_dir / image_list[i]))
-            title = image_list[i]
-
-        ax.set_title(title, fontsize=6)
+            title += f'\n({_formatter(image_list[i][1])})'
+        ax.set_title(title, fontsize=9)
         ax.axis('off')
-    gs.tight_layout(fig)
 
     if outfile:
-        plt.savefig(outfile)
+        fig.savefig(outfile)
 
     plt.show()
-    plt.close()
+    plt.close(fig)
 
 
 def _validate_args(
