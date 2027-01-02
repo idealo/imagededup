@@ -125,6 +125,23 @@ repository.
 
 For more detailed usage of the package functionality, refer: [https://idealo.github.io/imagededup/](https://idealo.github.io/imagededup/)
 
+### Logging
+
+imagededup uses Python's standard logging configuration. Progress messages at
+`INFO` and `DEBUG` levels are opt-in. For example, to enable progress messages:
+
+```python
+import logging
+
+logging.basicConfig(level=logging.INFO)
+```
+
+If your application already configures logging, imagededup uses that
+configuration without adding a separate console handler. To configure only
+imagededup, use `logging.getLogger('imagededup')` and set handlers and levels
+there; set `propagate = False` if you want its records to go only to those
+handlers.
+
 ## ⏳ Benchmarks
 
 **Update**: Provided benchmarks are only valid upto `imagededup v0.2.2`. The next releases have significant changes to all methods, so the current benchmarks may not hold.
